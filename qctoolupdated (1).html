@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QC Audit + Manager Verification (v2)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .role-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .role-btn.active {
+            background: white;
+            color: #2563eb;
+            border-color: white;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .dev-view, .manager-view {
+            display: none;
+        }
+
+        .dev-view.active, .manager-view.active {
+            display: block;
+        }
+
+        .dev-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-field label {
+            font-weight: 600;
+            font-size: 11px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .info-field input {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .checklist-section {
+            margin-bottom: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            background: #2563eb;
+            color: white;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 8px;
+            margin-bottom: 6px;
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            margin-right: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            accent-color: #2563eb;
+        }
+
+        .check-item input[type="checkbox"]:checked + label {
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .check-item label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .progress {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #1e40af);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 9px 18px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .submission-item {
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #e0e0e0;
+        }
+
+        .submission-item.pending {
+            border-left-color: #f59e0b;
+        }
+
+        .submission-item.approved {
+            border-left-color: #10b981;
+        }
+
+        .submission-item.rejected {
+            border-left-color: #ef4444;
+        }
+
+        .submission-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr 80px;
+            gap: 12px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .submission-date {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .submission-feedback {
+            font-size: 11px;
+            color: #666;
+            margin-top: 6px;
+            padding: 6px;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .alert {
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            border-left: 4px solid;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left-color: #f59e0b;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left-color: #2563eb;
+        }
+
+        .pending-item {
+            padding: 15px;
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 100px;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .pending-item-dev {
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .pending-item-url {
+            font-size: 11px;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .btn-review {
+            background: #f59e0b;
+            color: white;
+            padding: 8px 12px;
+            font-size: 11px;
+        }
+
+        .btn-review:hover {
+            background: #d97706;
+        }
+
+        .verification-panel {
+            display: none;
+            padding: 20px;
+            background: #f8fafc;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .verification-panel.active {
+            display: block;
+        }
+
+        .verification-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .issue-dropdown {
+            margin-bottom: 15px;
+        }
+
+        .issue-dropdown label {
+            display: block;
+            font-weight: 600;
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .issue-dropdown select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .dropdown-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dropdown-buttons button {
+            flex: 1;
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+
+        .btn-add-dropdown {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-add-dropdown:hover {
+            background: #1e40af;
+        }
+
+        .custom-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .custom-input-group input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .custom-input-group button {
+            padding: 8px 12px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+        }
+
+        .issue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .issue-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: white;
+            border-left: 3px solid #ef4444;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .issue-item button {
+            padding: 2px 6px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            max-width: none;
+            flex: 0;
+        }
+
+        .score-preview {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+        }
+
+        .score-preview-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .score-preview-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .approval-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-approve {
+            flex: 1;
+            background: #10b981;
+            color: white;
+            padding: 10px;
+        }
+
+        .btn-approve:hover {
+            background: #059669;
+        }
+
+        .btn-reject {
+            flex: 1;
+            background: #ef4444;
+            color: white;
+            padding: 10px;
+        }
+
+        .btn-reject:hover {
+            background: #dc2626;
+        }
+
+        @media (max-width: 900px) {
+            .dev-info {
+                grid-template-columns: 1fr;
+            }
+
+            .pending-item {
+                grid-template-columns: 1fr;
+            }
+
+            .submission-header {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✓ QC Audit + Manager Verification</h1>
+            <div class="role-selector">
+                <button class="role-btn active" onclick="switchRole('developer')">👨‍💻 Developer Mode</button>
+                <button class="role-btn" onclick="switchRole('manager')">👨‍💼 Manager Mode</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- DEVELOPER VIEW -->
+            <div class="dev-view active" id="devView">
+                <div class="section">
+                    <div class="section-title">Submit Your QC</div>
+
+                    <div class="dev-info">
+                        <div class="info-field">
+                            <label>Your Name</label>
+                            <input type="text" id="devName" placeholder="e.g., John Dev">
+                        </div>
+                        <div class="info-field">
+                            <label>Figma Design Link</label>
+                            <input type="text" id="figmaLink" placeholder="https://figma.com/...">
+                        </div>
+                        <div class="info-field">
+                            <label>Live Page URL</label>
+                            <input type="text" id="pageUrl" placeholder="https://example.com/page">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        ℹ️ Check any items that apply to your project. You can submit with any number of checks.
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchDevTab('checklist')">QC Checklist</button>
+                        <button class="tab-btn" onclick="switchDevTab('submissions')">Your Submissions</button>
+                    </div>
+
+                    <!-- CHECKLIST TAB -->
+                    <div id="checklist" class="tab-content active">
+                        <!-- Design & UI -->
+                        <div class="checklist-section">
+                            <div class="section-header">
+                                <div class="section-icon">🎨</div>
+                                1. Design & UI
+                            </div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c1" data-name="Design matches the approved Figma/design file"><label for="c1">Design matches the approved Figma/design file</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c2" data-name="Check spacing, typography, colors, buttons, icons, and images"><label for="c2">Check spacing, typography, colors, buttons, icons, and images</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c3" data-name="Verify responsive design on desktop, tablet, and mobile"><label for="c3">Verify responsive design on desktop, tablet, and mobile</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c4" data-name="Check menus, forms, pop-ups, sliders, and interactive elements"><label for="c4">Check menus, forms, pop-ups, sliders, and interactive elements</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c5" data-name="Confirm no layout shifts, overlapping elements, or broken sections"><label for="c5">Confirm no layout shifts, overlapping elements, or broken sections</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c6" data-name="Check all images are optimized and displayed correctly"><label for="c6">Check all images are optimized and displayed correctly</label></div>
+                        </div>
+
+                        <!-- Development & Functionality -->
+                        <div class="checklist-section">
+                            <div class="section-header">
+                                <div class="section-icon">⚡</div>
+                                2. Development & Functionality
+                            </div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c7" data-name="Test all buttons, links, forms, CTAs, and navigation"><label for="c7">Test all buttons, links, forms, CTAs, and navigation</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c8" data-name="Verify forms are submitting correctly and notifications are working"><label for="c8">Verify forms are submitting correctly and notifications are working</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c9" data-name="Check redirects and ensure there are no broken/404 URLs"><label for="c9">Check redirects and ensure there are no broken/404 URLs</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c10" data-name="Confirm existing functionality has not been affected"><label for="c10">Confirm existing functionality has not been affected</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c11" data-name="Test important third-party integrations, tracking, and APIs"><label for="c11">Test important third-party integrations, tracking, and APIs</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c12" data-name="Check page loading speed and Core Web Vitals impact"><label for="c12">Check page loading speed and Core Web Vitals impact</label></div>
+                        </div>
+
+                        <!-- Final QA Before Live -->
+                        <div class="checklist-section">
+                            <div class="section-header">
+                                <div class="section-icon">🧪</div>
+                                3. Final QA Before Live
+                            </div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c13" data-name="Test the changes on staging first"><label for="c13">Test the changes on staging first</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c14" data-name="Compare the updated pages with the current live version"><label for="c14">Compare the updated pages with the current live version</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c15" data-name="Check browser compatibility (Chrome, Safari, Edge)"><label for="c15">Check browser compatibility (Chrome, Safari, Edge)</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c16" data-name="Take a backup/version before deployment"><label for="c16">Take a backup/version before deployment</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c17" data-name="Clear cache/CDN after deployment if required"><label for="c17">Clear cache/CDN after deployment if required</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c18" data-name="Perform a final live-site check after deployment"><label for="c18">Perform a final live-site check after deployment</label></div>
+                            <div class="check-item"><input type="checkbox" class="check" id="c19" data-name="Confirm there are no new errors in GSC, analytics, or server logs"><label for="c19">Confirm there are no new errors in GSC, analytics, or server logs</label></div>
+                        </div>
+
+                        <div class="progress">
+                            <span id="checkCount">0/19</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+
+                        <div class="buttons">
+                            <button class="btn-reset" onclick="resetDevChecks()">↻ Reset</button>
+                            <button class="btn-submit" onclick="submitDevQC()">✓ Submit for Review</button>
+                        </div>
+                    </div>
+
+                    <!-- SUBMISSIONS TAB -->
+                    <div id="submissions" class="tab-content">
+                        <div class="alert alert-info">
+                            Your submissions and manager feedback
+                        </div>
+                        <div id="devSubmissionsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MANAGER VIEW -->
+            <div class="manager-view" id="managerView">
+                <div class="section">
+                    <div class="section-title">Pending QC Reviews</div>
+                    <div class="alert alert-warning">
+                        Review each submission, log issues using dropdown or custom text, then approve/reject.
+                    </div>
+                    <div id="pendingQueue"></div>
+                </div>
+
+                <div class="verification-panel" id="verificationPanel">
+                    <div class="verification-header" id="verificationHeader"></div>
+
+                    <div class="issue-dropdown">
+                        <label>Add Issues from Checklist</label>
+                        <select id="checklist-dropdown">
+                            <option value="">-- Select from checklist --</option>
+                        </select>
+                        <div class="dropdown-buttons">
+                            <button class="btn-add-dropdown" onclick="addIssueFromDropdown()">+ Add Selected</button>
+                        </div>
+                    </div>
+
+                    <div style="border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 15px; font-size: 12px; color: #666;">
+                        OR type a custom issue:
+                    </div>
+
+                    <div class="custom-input-group">
+                        <input type="text" id="customIssue" placeholder="e.g., Mobile padding issue, Colors don't match" onkeypress="if(event.key==='Enter') addCustomIssue()">
+                        <button onclick="addCustomIssue()" style="padding: 8px 12px; background: #ef4444; color: white; cursor: pointer; border-radius: 6px; border: none; font-weight: 600;">+ Add Custom</button>
+                    </div>
+
+                    <div class="issue-list" id="issuesList"></div>
+
+                    <div class="score-preview">
+                        <div class="score-preview-label">FINAL SCORE PREVIEW</div>
+                        <div class="score-preview-value"><span id="finalScorePreview">10</span>/10 points</div>
+                    </div>
+
+                    <div class="approval-buttons">
+                        <button class="btn-approve" onclick="approveSubmission()">✓ APPROVE</button>
+                        <button class="btn-reject" onclick="rejectSubmission()">✗ REJECT</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Completed Reviews</div>
+                    <div id="completedReviewsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_CHECKS = 19;
+        const MAX_POINTS = 10;
+        let storageKey = 'qc_system_' + new Date().toLocaleString('default', { month: 'long', year: 'numeric' }).replace(' ', '_').toLowerCase();
+
+        let currentRole = 'developer';
+        let reviewingSubmissionId = null;
+        let foundIssues = [];
+
+        // Checklist items for dropdown
+        const checklistItems = [
+            "Design matches the approved Figma/design file",
+            "Check spacing, typography, colors, buttons, icons, and images",
+            "Verify responsive design on desktop, tablet, and mobile",
+            "Check menus, forms, pop-ups, sliders, and interactive elements",
+            "Confirm no layout shifts, overlapping elements, or broken sections",
+            "Check all images are optimized and displayed correctly",
+            "Test all buttons, links, forms, CTAs, and navigation",
+            "Verify forms are submitting correctly and notifications are working",
+            "Check redirects and ensure there are no broken/404 URLs",
+            "Confirm existing functionality has not been affected",
+            "Test important third-party integrations, tracking, and APIs",
+            "Check page loading speed and Core Web Vitals impact",
+            "Test the changes on staging first",
+            "Compare the updated pages with the current live version",
+            "Check browser compatibility (Chrome, Safari, Edge)",
+            "Take a backup/version before deployment",
+            "Clear cache/CDN after deployment if required",
+            "Perform a final live-site check after deployment",
+            "Confirm there are no new errors in GSC, analytics, or server logs"
+        ];
+
+        function populateChecklist() {
+            const dropdown = document.getElementById('checklist-dropdown');
+            checklistItems.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function switchRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (role === 'developer') {
+                document.getElementById('devView').classList.add('active');
+                document.getElementById('managerView').classList.remove('active');
+                loadDevSubmissions();
+            } else {
+                document.getElementById('devView').classList.remove('active');
+                document.getElementById('managerView').classList.add('active');
+                loadPendingQueue();
+            }
+        }
+
+        function switchDevTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'submissions') {
+                loadDevSubmissions();
+            }
+        }
+
+        function updateProgress() {
+            const checked = document.querySelectorAll('.check:checked').length;
+            document.getElementById('checkCount').textContent = `${checked}/${TOTAL_CHECKS}`;
+            const pct = (checked / TOTAL_CHECKS) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        document.querySelectorAll('.check').forEach(cb => cb.addEventListener('change', updateProgress));
+
+        function resetDevChecks() {
+            document.querySelectorAll('.check').forEach(cb => cb.checked = false);
+            document.getElementById('devName').value = '';
+            document.getElementById('figmaLink').value = '';
+            document.getElementById('pageUrl').value = '';
+            updateProgress();
+        }
+
+        function submitDevQC() {
+            const devName = document.getElementById('devName').value;
+            const figmaLink = document.getElementById('figmaLink').value;
+            const pageUrl = document.getElementById('pageUrl').value;
+
+            if (!devName) {
+                alert('Please enter your name');
+                return;
+            }
+
+            let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            if (!data.submissions) data.submissions = [];
+
+            const submission = {
+                id: Date.now(),
+                developer: devName,
+                figmaLink: figmaLink,
+                pageUrl: pageUrl,
+                submittedAt: new Date().toLocaleString(),
+                status: 'PENDING',
+                issuesFound: [],
+                finalScore: null,
+                feedback: ''
+            };
+
+            data.submissions.push(submission);
+            localStorage.setItem(storageKey, JSON.stringify(data));
+
+            alert('✓ QC submitted for review!');
+            resetDevChecks();
+            loadDevSubmissions();
+        }
+
+        function loadDevSubmissions() {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const submissions = data.submissions || [];
+            const html = submissions.map(s => `
+                <div class="submission-item ${s.status.toLowerCase()}">
+                    <div class="submission-header">
+                        <div>
+                            <div class="submission-date">${s.submittedAt}</div>
+                            <div style="font-size: 11px; margin-top: 4px; color: #666;">${s.pageUrl}</div>
+                        </div>
+                        <div></div>
+                        <div><span class="badge badge-${s.status.toLowerCase()}">${s.status}</span></div>
+                    </div>
+                    ${s.feedback ? `<div class="submission-feedback"><strong>Feedback:</strong> ${s.feedback}</div>` : ''}
+                    ${s.finalScore !== null ? `<div style="margin-top: 6px; font-size: 12px; color: #333;"><strong>Final Score: ${s.finalScore}/10</strong></div>` : ''}
+                </div>
+            `).join('');
+
+            document.getElementById('devSubmissionsList').innerHTML = html || '<p style="color: #999; font-size: 12px;">No submissions yet</p>';
+        }
+
+        function loadPendingQueue() {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const pending = (data.submissions || []).filter(s => s.status === 'PENDING');
+
+            if (pending.length === 0) {
+                document.getElementById('pendingQueue').innerHTML = '<p style="color: #999; font-size: 12px;">No pending reviews</p>';
+                return;
+            }
+
+            const html = pending.map(s => `
+                <div class="pending-item">
+                    <div>
+                        <div class="pending-item-dev">${s.developer}</div>
+                        <div class="pending-item-url" style="font-size: 10px; margin-top: 4px;">Submitted: ${s.submittedAt}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: #666; margin-bottom: 2px;">Design:</div>
+                        <div class="pending-item-url">${s.figmaLink}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: #666; margin-bottom: 2px;">Page:</div>
+                        <div class="pending-item-url">${s.pageUrl}</div>
+                    </div>
+                    <button class="btn-review" onclick="startReview(${s.id})">Review</button>
+                </div>
+            `).join('');
+
+            document.getElementById('pendingQueue').innerHTML = html;
+        }
+
+        function startReview(submissionId) {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const submission = data.submissions.find(s => s.id === submissionId);
+
+            if (!submission) return;
+
+            reviewingSubmissionId = submissionId;
+            foundIssues = [];
+
+            document.getElementById('verificationHeader').textContent = `Reviewing: ${submission.developer} (${submission.submittedAt})`;
+            document.getElementById('verificationPanel').classList.add('active');
+            document.getElementById('issuesList').innerHTML = '';
+            document.getElementById('customIssue').value = '';
+            document.getElementById('checklist-dropdown').value = '';
+            updateScorePreview();
+        }
+
+        function addIssueFromDropdown() {
+            const dropdown = document.getElementById('checklist-dropdown');
+            const issue = dropdown.value;
+            if (issue && !foundIssues.includes(issue)) {
+                foundIssues.push(issue);
+                dropdown.value = '';
+                renderIssues();
+                updateScorePreview();
+            }
+        }
+
+        function addCustomIssue() {
+            const input = document.getElementById('customIssue');
+            const issue = input.value.trim();
+            if (issue && !foundIssues.includes(issue)) {
+                foundIssues.push(issue);
+                input.value = '';
+                renderIssues();
+                updateScorePreview();
+            }
+        }
+
+        function removeIssue(index) {
+            foundIssues.splice(index, 1);
+            renderIssues();
+            updateScorePreview();
+        }
+
+        function renderIssues() {
+            const html = foundIssues.map((issue, i) => `
+                <div class="issue-item">
+                    <div>❌ ${issue}</div>
+                    <button onclick="removeIssue(${i})" style="padding: 2px 6px; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 10px;">Remove</button>
+                </div>
+            `).join('');
+            document.getElementById('issuesList').innerHTML = html;
+        }
+
+        function updateScorePreview() {
+            const finalScore = MAX_POINTS - foundIssues.length;
+            document.getElementById('finalScorePreview').textContent = Math.max(0, finalScore);
+        }
+
+        function approveSubmission() {
+            if (!reviewingSubmissionId) return;
+
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const submission = data.submissions.find(s => s.id === reviewingSubmissionId);
+
+            if (submission) {
+                submission.status = 'APPROVED';
+                submission.issuesFound = foundIssues;
+                submission.finalScore = Math.max(0, MAX_POINTS - foundIssues.length);
+                submission.feedback = foundIssues.length === 0 ? '✓ Perfect QC!' : `${foundIssues.length} issues found and logged.`;
+
+                localStorage.setItem(storageKey, JSON.stringify(data));
+
+                alert(`✓ Approved!\n\nDeveloper: ${submission.developer}\nFinal Score: ${submission.finalScore}/10`);
+
+                document.getElementById('verificationPanel').classList.remove('active');
+                reviewingSubmissionId = null;
+                foundIssues = [];
+                loadPendingQueue();
+                loadCompletedReviews();
+            }
+        }
+
+        function rejectSubmission() {
+            if (!reviewingSubmissionId) return;
+
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const submission = data.submissions.find(s => s.id === reviewingSubmissionId);
+
+            if (submission) {
+                submission.status = 'REJECTED';
+                submission.issuesFound = foundIssues;
+                submission.finalScore = Math.max(0, MAX_POINTS - foundIssues.length);
+                submission.feedback = `❌ REJECTED - ${foundIssues.length} issues found. Please fix and resubmit.`;
+
+                localStorage.setItem(storageKey, JSON.stringify(data));
+
+                alert(`Rejected\n\nDeveloper: ${submission.developer}\nIssues: ${foundIssues.length}\n\nThey need to fix and resubmit.`);
+
+                document.getElementById('verificationPanel').classList.remove('active');
+                reviewingSubmissionId = null;
+                foundIssues = [];
+                loadPendingQueue();
+                loadCompletedReviews();
+            }
+        }
+
+        function loadCompletedReviews() {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const completed = (data.submissions || []).filter(s => s.status !== 'PENDING');
+
+            if (completed.length === 0) {
+                document.getElementById('completedReviewsList').innerHTML = '<p style="color: #999; font-size: 12px;">No completed reviews yet</p>';
+                return;
+            }
+
+            const html = completed.map(s => `
+                <div class="submission-item ${s.status.toLowerCase()}">
+                    <div class="submission-header">
+                        <div>
+                            <div style="font-weight: 600; font-size: 13px; color: #333;">${s.developer}</div>
+                            <div class="submission-date">${s.submittedAt}</div>
+                        </div>
+                        <div style="font-weight: 600; color: #2563eb;">${s.finalScore}/10</div>
+                        <div><span class="badge badge-${s.status.toLowerCase()}">${s.status}</span></div>
+                    </div>
+                    <div class="submission-feedback">Issues: ${s.issuesFound.length > 0 ? s.issuesFound.map((i, idx) => `${idx + 1}. ${i}`).join(' | ') : 'None'}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('completedReviewsList').innerHTML = html;
+        }
+
+        // Initialize
+        populateChecklist();
+        loadDevSubmissions();
+    </script>
+</body>
+</html>
